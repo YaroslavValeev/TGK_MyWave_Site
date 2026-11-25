@@ -26,10 +26,16 @@
   <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}">
   <link rel="manifest" href="{{ url_for('pwa.web_manifest') }}">
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='pwa/icon-192.png') }}">
-  <meta name="theme-color" content="{{ (club_config.branding.primary_color if club_config and club_config.branding else none) or '#35C0CD' }}">
+  <meta name="theme-color" content="{{ club_primary_color|default('#35C0CD') }}">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="mobile-web-app-capable" content="yes">
+  <style nonce="{{ g.csp_nonce }}">
+    :root {
+      --mw-brand: {{ club_primary_color|default('#35C0CD') }};
+      --primary-color: {{ club_primary_color|default('#35C0CD') }};
+    }
+  </style>
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -252,7 +258,7 @@
       <div class="site-footer__brand">
         {{ brand_logo('turquoise', 'brand-logo--footer', url_for('index')) }}
       </div>
-      <p class="site-footer__copy">© 2026 MyWave. Все права защищены.</p>
+      <p class="site-footer__copy">© 2026 {{ club_brand_name|default('MyWave') or 'MyWave' }}. Все права защищены.</p>
       {% if social_module_enabled %}
       <p class="site-footer__nav">
         <a href="{{ url_for('social.social_page') }}" class="site-footer__link">Социальная ответственность</a>

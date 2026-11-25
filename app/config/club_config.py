@@ -182,8 +182,13 @@ def register_club_module_guards(app: Flask) -> None:
     def _inject_club_context():
         club = app.config.get("CLUB") or {}
         branding = club.get("branding") or {}
+        brand_name = branding.get("brand_name") or (club.get("club") or {}).get("name") or ""
+        primary = (branding.get("primary_color") or "").strip() or "#35C0CD"
+        secondary = (branding.get("secondary_color") or "").strip() or "#111111"
         return {
             "club_config": club,
             "club_modules": get_enabled_modules(club),
-            "club_brand_name": branding.get("brand_name") or (club.get("club") or {}).get("name") or "",
+            "club_brand_name": brand_name,
+            "club_primary_color": primary,
+            "club_secondary_color": secondary,
         }
