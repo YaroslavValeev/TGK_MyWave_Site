@@ -191,6 +191,23 @@ def active_prices_from_club(club: dict[str, Any] | None) -> list[dict[str, Any]]
     return [item for item in services if isinstance(item, dict) and item.get("active", True)]
 
 
+def hero_booking_service_from_club(club: dict[str, Any] | None) -> str:
+    """Optional override for hero «Записаться» (e.g. Club B → always boat).
+
+    Empty string = keep MyWave season logic in booking.js (gym off-season).
+    """
+    if not isinstance(club, dict) or not club:
+        return ""
+    booking = club.get("booking") if isinstance(club.get("booking"), dict) else {}
+    raw = str(booking.get("hero_service") or "").strip().lower()
+    if not raw:
+        return ""
+    # Allow only known booking modal services for now.
+    if raw in ("boat", "gym"):
+        return raw
+    return ""
+
+
 def weekly_slots_from_club(club: dict[str, Any] | None) -> dict[str, list[str]]:
     if not isinstance(club, dict):
         return {}
@@ -260,4 +277,5 @@ def register_club_module_guards(app: Flask) -> None:
             "club_prices": active_prices_from_club(club),
             "club_weekly_slots": weekly_slots_from_club(club),
             "club_boat_slot_minutes": timing.get("slot_minutes") or "",
+            "hero_booking_service": hero_booking_service_from_club(club),
         }

@@ -101,8 +101,19 @@ function isHeroBoatSeasonForDate(isoDate) {
   return isoDate >= HERO_BOAT_SEASON.start && isoDate <= HERO_BOAT_SEASON.end;
 }
 
+/** Club Box / club.yaml booking.hero_service override (body data-mw-hero-booking-service). */
+function getHeroBookingServiceOverride() {
+  const body = document.body;
+  if (!body) return '';
+  const raw = (body.getAttribute('data-mw-hero-booking-service') || '').trim().toLowerCase();
+  if (raw === 'boat' || raw === 'gym') return raw;
+  return '';
+}
+
 /** @param {string|Date|undefined} appointmentDate — дата визита YYYY-MM-DD; без даты — сегодня */
 function resolveHeroBookingService(appointmentDate) {
+  const override = getHeroBookingServiceOverride();
+  if (override) return override;
   let iso = '';
   if (typeof appointmentDate === 'string') {
     iso = appointmentDate.trim().slice(0, 10);

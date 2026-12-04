@@ -120,6 +120,7 @@
   data-mw-venue-name="{{ mywave_venue_name }}"
   data-mw-venue-label="{{ mywave_venue_label }}"
   data-mw-yandex-map="{{ mywave_venue_map_url }}"
+  {% if hero_booking_service %}data-mw-hero-booking-service="{{ hero_booking_service }}"{% endif %}
 {% block body_attrs %}{% endblock %}>
   {% from 'partials/brand_logo.html' import brand_logo %}
   <!-- Шапка -->

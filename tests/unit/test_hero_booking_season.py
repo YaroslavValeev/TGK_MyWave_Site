@@ -29,6 +29,9 @@ def test_booking_js_boat_season_closed_hero_goes_to_gym():
     assert re.search(r"const HERO_BOAT_SEASON = null;", src), (
         "Сезон катера закрыт: hero «Записаться» должен вести в зал"
     )
+    assert "getHeroBookingServiceOverride" in src, (
+        "Club Box override (data-mw-hero-booking-service) must be checked before season"
+    )
 
 
 def test_gym_is_first_service_card_and_boat_kept(client):
