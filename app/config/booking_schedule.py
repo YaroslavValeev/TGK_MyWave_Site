@@ -61,8 +61,28 @@ def boat_provider() -> str:
     return os.environ.get("BOAT_PROVIDER", "yclients").strip().lower() or "yclients"
 
 
+def _club_boat_timing() -> dict | None:
+    """Slot length from club.yaml only when that config is loaded. Prod without it stays on env."""
+    try:
+        from flask import current_app, has_app_context
+
+        if not has_app_context():
+            return None
+        club = current_app.config.get("CLUB")
+        if not club:
+            return None
+        from app.config.club_config import boat_timing_from_club
+
+        return boat_timing_from_club(club)
+    except Exception:
+        return None
+
+
 def boat_slot_duration_minutes() -> int:
     """Календарный слот / шаг сетки: 30 мин = 25 катание + 5 тех. (пирс)."""
+    timing = _club_boat_timing()
+    if timing and timing.get("slot_minutes"):
+        return int(timing["slot_minutes"])
     try:
         return max(1, int(os.environ.get("BOAT_SLOT_DURATION_MINUTES", "30")))
     except (TypeError, ValueError):
@@ -71,6 +91,9 @@ def boat_slot_duration_minutes() -> int:
 
 def boat_seance_minutes() -> int:
     """Чистое катание (мин). Journal occupancy uses boat_slot_duration_minutes."""
+    timing = _club_boat_timing()
+    if timing and timing.get("ride_minutes"):
+        return int(timing["ride_minutes"])
     try:
         return max(1, int(os.environ.get("BOAT_SEANCE_MINUTES", "25")))
     except (TypeError, ValueError):

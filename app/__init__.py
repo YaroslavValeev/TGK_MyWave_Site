@@ -123,14 +123,16 @@ def create_app(config_name="development"):
     # Client Calendar / ICS (S3): venues for booking.js data-mw-* without hardcoded maps
     @app.context_processor
     def inject_booking_client_venues():
+        from app.config.club_config import public_venue_from_club
         from app.config.venue import MYWAVE_VENUE
         from app.services.booking.client_calendar import build_client_venues_payload
 
+        overlay = public_venue_from_club(app.config.get("CLUB"))
         return {
             "booking_client_venues": build_client_venues_payload(),
-            "mywave_venue_name": MYWAVE_VENUE.get("name") or "MyWave Wake",
-            "mywave_venue_label": MYWAVE_VENUE.get("location_label") or "",
-            "mywave_venue_map_url": MYWAVE_VENUE.get("yandex_maps_url") or "",
+            "mywave_venue_name": (overlay or {}).get("name") or MYWAVE_VENUE.get("name") or "MyWave Wake",
+            "mywave_venue_label": (overlay or {}).get("location_label") or MYWAVE_VENUE.get("location_label") or "",
+            "mywave_venue_map_url": (overlay or {}).get("map_url") or MYWAVE_VENUE.get("yandex_maps_url") or "",
         }
 
     # Системная роль для публичного чата (см. docs/CHAT_RUNTIME_AND_RELEASE.md):

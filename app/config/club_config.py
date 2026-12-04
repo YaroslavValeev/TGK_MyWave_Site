@@ -142,6 +142,69 @@ def path_blocked_by_disabled_module(path: str, club: dict[str, Any] | None) -> b
     return False
 
 
+def public_venue_from_club(club: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Location overlay for templates. None keeps MyWave venue defaults."""
+    if not isinstance(club, dict) or not club:
+        return None
+    location = club.get("location") if isinstance(club.get("location"), dict) else {}
+    branding = club.get("branding") if isinstance(club.get("branding"), dict) else {}
+    meta = club.get("club") if isinstance(club.get("club"), dict) else {}
+    contacts = club.get("contacts") if isinstance(club.get("contacts"), dict) else {}
+    name = str(location.get("name") or branding.get("brand_name") or meta.get("name") or "").strip()
+    if not name:
+        return None
+    address = str(location.get("address") or "").strip()
+    return {
+        "name": name,
+        "location_label": address or name,
+        "map_url": str(location.get("map_url") or "").strip(),
+        "latitude": location.get("latitude"),
+        "longitude": location.get("longitude"),
+        "phone": str(contacts.get("phone") or "").strip(),
+    }
+
+
+def boat_timing_from_club(club: dict[str, Any] | None) -> dict[str, Any] | None:
+    if not isinstance(club, dict):
+        return None
+    boats = club.get("boats")
+    if not isinstance(boats, list):
+        return None
+    active = next((b for b in boats if isinstance(b, dict) and b.get("active", True)), None)
+    if not active:
+        return None
+    try:
+        slot = max(1, int(active.get("slot_minutes") or 30))
+        ride = max(1, int(active.get("ride_minutes") or 25))
+    except (TypeError, ValueError):
+        return None
+    return {"slot_minutes": slot, "ride_minutes": ride, "boat_name": str(active.get("name") or "").strip()}
+
+
+def active_prices_from_club(club: dict[str, Any] | None) -> list[dict[str, Any]]:
+    if not isinstance(club, dict):
+        return []
+    pricing = club.get("pricing") if isinstance(club.get("pricing"), dict) else {}
+    services = pricing.get("services")
+    if not isinstance(services, list):
+        return []
+    return [item for item in services if isinstance(item, dict) and item.get("active", True)]
+
+
+def weekly_slots_from_club(club: dict[str, Any] | None) -> dict[str, list[str]]:
+    if not isinstance(club, dict):
+        return {}
+    schedules = club.get("schedules") if isinstance(club.get("schedules"), dict) else {}
+    weekly = schedules.get("weekly")
+    if not isinstance(weekly, dict):
+        return {}
+    out: dict[str, list[str]] = {}
+    for day, slots in weekly.items():
+        if isinstance(slots, list):
+            out[str(day)] = [str(s) for s in slots]
+    return out
+
+
 def load_club_config_into_app(app: Flask) -> None:
     validate = _truthy_env("CLUB_CONFIG_VALIDATE")
     explicit = bool(_explicit_club_config_path_env())
@@ -185,10 +248,16 @@ def register_club_module_guards(app: Flask) -> None:
         brand_name = branding.get("brand_name") or (club.get("club") or {}).get("name") or ""
         primary = (branding.get("primary_color") or "").strip() or "#35C0CD"
         secondary = (branding.get("secondary_color") or "").strip() or "#111111"
+        venue = public_venue_from_club(club) or {}
+        timing = boat_timing_from_club(club) or {}
         return {
             "club_config": club,
             "club_modules": get_enabled_modules(club),
             "club_brand_name": brand_name,
             "club_primary_color": primary,
             "club_secondary_color": secondary,
+            "club_venue_name": venue.get("name") or "",
+            "club_prices": active_prices_from_club(club),
+            "club_weekly_slots": weekly_slots_from_club(club),
+            "club_boat_slot_minutes": timing.get("slot_minutes") or "",
         }
