@@ -13,6 +13,11 @@ def _flag(name: str, default: str = "0") -> bool:
 
 
 def is_yclients_enabled() -> bool:
+    # Club Box canon: external CRM adapter is OFF regardless of env (Owner GO required to change canon).
+    from app.config.club_box import is_club_box_mode
+
+    if is_club_box_mode():
+        return False
     return _flag("YCLIENTS_ENABLED", "0")
 
 

@@ -58,6 +58,11 @@ def gym_capacity() -> int:
 
 
 def boat_provider() -> str:
+    # Club Box canon: boat booking is Site-internal only (Calendar + Sheets journal).
+    from app.config.club_box import is_club_box_mode
+
+    if is_club_box_mode():
+        return "calendar"
     return os.environ.get("BOAT_PROVIDER", "yclients").strip().lower() or "yclients"
 
 
