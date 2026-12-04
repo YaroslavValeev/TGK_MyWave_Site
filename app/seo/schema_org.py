@@ -41,17 +41,28 @@ def build_showcase_schema(showcase: Mapping[str, Any]) -> dict[str, Any]:
     location = None
     if showcase.get('city'):
         location = {'@type': 'Place', 'name': showcase['city'], 'address': f"{showcase.get('city')}, {showcase.get('country', '')}".strip(', ')}
-    schema = {
-        '@type': schema_type,
-        'name': showcase.get('name'),
-        'description': showcase.get('description') or showcase.get('summary'),
-        'startDate': showcase.get('start_date'),
-        'endDate': showcase.get('end_date'),
-        'eventStatus': showcase.get('eventStatus') or 'https://schema.org/EventScheduled',
-        'eventAttendanceMode': showcase.get('eventAttendanceMode') or 'https://schema.org/OfflineEventAttendanceMode',
-        'url': showcase.get('absolute_url') or showcase.get('url'),
-        'identifier': showcase.get('slug') or showcase.get('id'),
-    }
+    if schema_type == 'SoftwareApplication':
+        # Программный продукт: event-поля (даты, статус, формат участия) невалидны для этого типа.
+        schema = {
+            '@type': schema_type,
+            'name': showcase.get('name'),
+            'description': showcase.get('description') or showcase.get('summary'),
+            'applicationCategory': 'BusinessApplication',
+            'url': showcase.get('absolute_url') or showcase.get('url'),
+            'identifier': showcase.get('slug') or showcase.get('id'),
+        }
+    else:
+        schema = {
+            '@type': schema_type,
+            'name': showcase.get('name'),
+            'description': showcase.get('description') or showcase.get('summary'),
+            'startDate': showcase.get('start_date'),
+            'endDate': showcase.get('end_date'),
+            'eventStatus': showcase.get('eventStatus') or 'https://schema.org/EventScheduled',
+            'eventAttendanceMode': showcase.get('eventAttendanceMode') or 'https://schema.org/OfflineEventAttendanceMode',
+            'url': showcase.get('absolute_url') or showcase.get('url'),
+            'identifier': showcase.get('slug') or showcase.get('id'),
+        }
     if images:
         schema['image'] = images
     if location:

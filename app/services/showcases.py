@@ -96,6 +96,11 @@ def load_showcase_configs() -> dict[str, ShowcaseConfig]:
 def list_showcases(channel: str | None = None, kind: str | None = None) -> list[ShowcaseConfig]:
     configs = load_showcase_configs()
     showcases = list(configs.values())
+    # Карточки о самом Club Box не показываем на сайтах клубов (режим Club Box).
+    from app.config.club_box import is_club_box_mode
+
+    if is_club_box_mode():
+        showcases = [sc for sc in showcases if not (sc.metadata or {}).get('hide_in_club_box')]
     if channel:
         showcases = [sc for sc in showcases if channel in (sc.channels or ['projects'])]
     if kind:
