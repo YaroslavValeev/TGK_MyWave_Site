@@ -14,6 +14,10 @@ def test_hero_service_from_club_boat():
     assert hero_booking_service_from_club({"booking": {"hero_service": "boat"}}) == "boat"
 
 
+def test_hero_service_from_club_pool():
+    assert hero_booking_service_from_club({"booking": {"hero_service": "pool"}}) == "pool"
+
+
 def test_hero_service_from_club_empty_without_section():
     assert hero_booking_service_from_club({}) == ""
     assert hero_booking_service_from_club(None) == ""

@@ -9,25 +9,31 @@ from typing import Any
 
 from flask import Flask, abort, request
 
-MODULE_KEYS = ("booking_boat", "shop", "blog", "reviews", "contacts", "projects")
+MODULE_KEYS = ("booking_boat", "booking_pool", "shop", "blog", "reviews", "contacts", "projects")
 
 SERVICE_ID_TO_MODULE: dict[str, str] = {
     "boat": "booking_boat",
+    "pool": "booking_pool",
 }
+
+# Booking surfaces shared by boat + pool. Blocked only when ALL booking modules are off.
+BOOKING_MODULES = ("booking_boat", "booking_pool")
+SHARED_BOOKING_PREFIXES: tuple[str, ...] = (
+    "/book",
+    "/booking",
+    "/calendar",
+    "/schedule",
+    "/api/calendar",
+    "/api/booking",
+    "/api/bookings",
+    "/services/book",
+)
 
 # Path prefixes blocked when module is disabled (club.yaml modules section present).
 # Keep longest/common prefixes; exact match and prefix+"/" are handled in the guard.
 MODULE_ROUTE_PREFIXES: dict[str, tuple[str, ...]] = {
-    "booking_boat": (
-        "/book",
-        "/booking",
-        "/calendar",
-        "/schedule",
-        "/api/calendar",
-        "/api/booking",
-        "/api/bookings",
-        "/services/book",
-    ),
+    "booking_boat": (),  # shared prefixes — see SHARED_BOOKING_PREFIXES
+    "booking_pool": (),
     "shop": ("/shop",),
     "blog": ("/blog", "/api/blog"),
     "reviews": ("/reviews",),
@@ -135,6 +141,11 @@ def path_blocked_by_disabled_module(path: str, club: dict[str, Any] | None) -> b
     if enabled is None:
         return False
     path = path or ""
+    any_booking = any(enabled.get(m) for m in BOOKING_MODULES)
+    if not any_booking:
+        for prefix in SHARED_BOOKING_PREFIXES:
+            if path == prefix or path.startswith(prefix + "/"):
+                return True
     for module, prefixes in MODULE_ROUTE_PREFIXES.items():
         if enabled.get(module):
             continue
@@ -205,9 +216,31 @@ def hero_booking_service_from_club(club: dict[str, Any] | None) -> str:
     if not raw:
         return ""
     # Allow only known booking modal services for now.
-    if raw in ("boat", "gym"):
+    if raw in ("boat", "gym", "pool"):
         return raw
     return ""
+
+
+def pool_settings_from_club(club: dict[str, Any] | None) -> dict[str, Any]:
+    """Pool/winch settings from club.yaml. Empty dict if absent."""
+    if not isinstance(club, dict):
+        return {}
+    pool = club.get("pool") if isinstance(club.get("pool"), dict) else {}
+    group_size = pool.get("group_size", 4)
+    try:
+        group_size = int(group_size)
+    except (TypeError, ValueError):
+        group_size = 4
+    water = pool.get("water_minutes", 60)
+    try:
+        water = int(water)
+    except (TypeError, ValueError):
+        water = 60
+    return {
+        "venue_name": str(pool.get("venue_name") or "").strip(),
+        "group_size": max(1, group_size),
+        "water_minutes": max(10, water),
+    }
 
 
 def weekly_slots_from_club(club: dict[str, Any] | None) -> dict[str, list[str]]:

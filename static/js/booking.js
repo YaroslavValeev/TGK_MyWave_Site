@@ -106,7 +106,7 @@ function getHeroBookingServiceOverride() {
   const body = document.body;
   if (!body) return '';
   const raw = (body.getAttribute('data-mw-hero-booking-service') || '').trim().toLowerCase();
-  if (raw === 'boat' || raw === 'gym') return raw;
+  if (raw === 'boat' || raw === 'gym' || raw === 'pool') return raw;
   return '';
 }
 
@@ -274,11 +274,12 @@ function initializeBooking() {
   const BOOKING_SERVICE_LABELS = {
     gym: 'Запись на тренировку (Зал)',
     boat: 'Запись на катер',
+    pool: 'Запись в бассейн (вейкборд + фигурное)',
     camp: 'Camp',
     coach_triper: 'CoachTriper',
     consulting: 'Consulting'
   };
-  const BOOKING_SERVICE_SHORT = { boat: 'Катер', gym: 'Зал', camp: 'Camp', coach_triper: 'CoachTriper', consulting: 'Consulting' };
+  const BOOKING_SERVICE_SHORT = { boat: 'Катер', gym: 'Зал', pool: 'Бассейн', camp: 'Camp', coach_triper: 'CoachTriper', consulting: 'Consulting' };
 
   function updateBookingServiceBadge(serviceType) {
     const badge = document.getElementById('bookingServiceBadge');

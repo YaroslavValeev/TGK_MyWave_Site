@@ -31,6 +31,16 @@ services:
     modal_id: modalCalendar
     button_text: "Подробнее / Записаться"
 
+  # Club Box 2 / РГУФК: видна только при modules.booking_pool=true
+  - service_id: pool
+    name: "Запись в бассейн (вейкборд + фигурное)"
+    description: "Группа 4 человека: зал 2×45 мин и вода 60 мин (реверсивная лебёдка). Состав неотъемлемый."
+    price: "5 500 ₽"
+    image_folder: "images/Services/Boat"
+    cover_index: 0
+    modal_id: modalCalendar
+    button_text: "Подробнее / Записаться"
+
   - service_id: camp
     name: "Camp"
     description: "Прогресс и перезагрузка. Уезжаем из рутины и возвращаемся с новым уровнем катания — без перегруза, но с результатом."

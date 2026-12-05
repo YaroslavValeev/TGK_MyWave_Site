@@ -438,6 +438,97 @@ def _validate_and_consume_service_token(
         return False
 
 
+def get_pool_slots(date_str: str):
+    """Слоты бассейна (Club Box 2 / РГУФК): сетка из club.yaml schedules.weekly.
+
+    Вместимость: pool.group_size (по умолчанию 4). Учитываются брони service_type=pool
+    в Client_Workouts. Без SPREADSHEET_ID — 503/конфиг-ошибка как у катера.
+    """
+    from datetime import datetime as dt
+
+    from flask import current_app
+
+    from app.config.club_config import pool_settings_from_club, weekly_slots_from_club
+
+    club = current_app.config.get("CLUB") or {}
+    weekly = weekly_slots_from_club(club)
+    settings = pool_settings_from_club(club)
+    capacity = int(settings.get("group_size") or 4)
+
+    try:
+        date_obj = dt.strptime(date_str, "%Y-%m-%d").date()
+    except ValueError as exc:
+        raise ValueError("Неверный формат даты") from exc
+
+    day_names = [
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday",
+        "sunday",
+    ]
+    day_key = day_names[date_obj.weekday()]
+    grid = list(weekly.get(day_key) or [])
+    if not grid:
+        current_app.logger.info("[pool] no weekly slots for %s (%s)", date_str, day_key)
+        return []
+
+    spreadsheet_id = current_app.config.get("SPREADSHEET_ID")
+    if not spreadsheet_id:
+        current_app.logger.error("[pool] SPREADSHEET_ID unset")
+        raise ValueError("Ошибка конфигурации: ID таблицы не настроен")
+
+    try:
+        bookings = read_records(spreadsheet_id, "Client_Workouts")
+        relevant = [b for b in bookings if b.get("date") == date_str]
+    except Exception as exc:
+        current_app.logger.error("[pool] Client_Workouts read failed: %s", type(exc).__name__)
+        relevant = []
+
+    filtered = [
+        b
+        for b in relevant
+        if (b.get("service_type") or "").strip().lower() in ("pool", "")
+    ]
+    # Если в листе есть явные service_type — считаем только pool
+    if any((b.get("service_type") or "").strip() for b in relevant):
+        filtered = [
+            b
+            for b in relevant
+            if (b.get("service_type") or "").strip().lower() == "pool"
+        ]
+
+    counts: dict[str, int] = {}
+    for b in filtered:
+        st = (b.get("status") or "").strip().lower()
+        if st and st not in ("booked", "new"):
+            continue
+        t = (b.get("time") or "").strip()
+        if t:
+            counts[t] = counts.get(t, 0) + 1
+
+    slots = []
+    for t in grid:
+        used = counts.get(t, 0)
+        free = max(0, capacity - used)
+        if free > 0:
+            slots.append(
+                {
+                    "time": t,
+                    "available": True,
+                    "capacity": capacity,
+                    "remaining": free,
+                    "service_type": "pool",
+                }
+            )
+    current_app.logger.info(
+        "[pool] slots for %s: %s (capacity=%s)", date_str, len(slots), capacity
+    )
+    return slots
+
+
 # === ВСТАВИТЬ СРАЗУ ПОСЛЕ _get_available_slots_internal ===
 def get_boat_slots(date_str: str):
     """
@@ -633,9 +724,11 @@ def get_slots(date_str):
                     400,
                 )
 
-        # Для катера используем отдельный генератор с 30-минутными слотами
+        # Для катера — отдельный генератор; для бассейна Club Box 2 — сетка из club.yaml
         if service_type == "boat":
             slots = get_boat_slots(date_str)
+        elif service_type == "pool":
+            slots = get_pool_slots(date_str)
         else:
             slots = get_available_slots(date_str)
 
