@@ -9,7 +9,7 @@ from typing import Any
 
 from flask import Flask, abort, request
 
-MODULE_KEYS = ("booking_boat", "shop", "blog", "reviews", "contacts")
+MODULE_KEYS = ("booking_boat", "shop", "blog", "reviews", "contacts", "projects")
 
 SERVICE_ID_TO_MODULE: dict[str, str] = {
     "boat": "booking_boat",
@@ -32,6 +32,8 @@ MODULE_ROUTE_PREFIXES: dict[str, tuple[str, ...]] = {
     "blog": ("/blog", "/api/blog"),
     "reviews": ("/reviews",),
     "contacts": ("/contact", "/contacts"),
+    # MyWave-only showcases (Safari, Checklist, Challenge, Camp, SpotMap). Club Box: off.
+    "projects": ("/projects",),
 }
 
 

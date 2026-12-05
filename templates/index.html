@@ -130,7 +130,8 @@
   </section>
   {% endif %}
 
-  <!-- Проекты (карусель как Услуги) -->
+  {# Проекты (Safari/Checklist/…): на Club Box выключены через modules.projects=false #}
+  {% if projects %}
   <section id="projects" class="projects-section">
     <h2>Проекты</h2>
     <div class="projects-carousel">
@@ -163,6 +164,7 @@
     </div>
     <p class="projects-cta"><a href="{{ url_for('projects_page') }}" class="btn btn-outline-brand">Все проекты</a></p>
   </section>
+  {% endif %}
 
   {% include 'partials/home_competitions_ticker.html' %}
 

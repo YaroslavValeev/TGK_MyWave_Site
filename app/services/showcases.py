@@ -157,7 +157,24 @@ def _normalize_checklist_cover(cards: list[dict[str, Any]]) -> None:
 _PROJECT_ORDER = ['wake_challenge', 'wakesurf_safari', 'checklist', 'mywave_ruza_camp']
 
 
+def _projects_module_enabled() -> bool:
+    """Club Box club.yaml modules.projects=false → скрыть Safari/Checklist и раздел Проекты.
+    MyWave без секции modules → без фильтра (True)."""
+    try:
+        from flask import current_app, has_app_context
+        from app.config.club_config import is_module_enabled
+
+        if not has_app_context():
+            return True
+        club = current_app.config.get("CLUB")
+        return is_module_enabled("projects", club)
+    except Exception:
+        return True
+
+
 def get_project_cards() -> list[dict[str, Any]]:
+    if not _projects_module_enabled():
+        return []
     showcases = list_showcases(channel='projects')
     by_id = {sc.id: sc for sc in showcases}
     ordered = []
@@ -204,6 +221,8 @@ def get_project_cards() -> list[dict[str, Any]]:
 
 
 def get_projects_graph() -> dict[str, Any]:
+    if not _projects_module_enabled():
+        return {}
     showcases = [sc.as_schema_payload(url_for('projects_page', _external=True)) for sc in list_showcases(channel='projects')]
     return build_showcase_graph(showcases)
 
