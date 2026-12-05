@@ -1,0 +1,249 @@
+{
+  "version": 1,
+  "integrations": [
+    {
+      "id": "core",
+      "title": "Базовые настройки сайта",
+      "why": "Без них сайт не запустится или не будет доступна админка.",
+      "required_for": "always",
+      "runtime": "active",
+      "docs_status": "verified",
+      "fields": [
+        {
+          "env": "SECRET_KEY",
+          "label": "Секретный ключ сайта",
+          "kind": "secret",
+          "generate": "token",
+          "validate": "min16",
+          "help": "Длинная случайная строка, которой сайт подписывает сессии. Придумывать не нужно — мастер создаст её сам.",
+          "where": [
+            "Просто нажмите Enter: мастер сгенерирует ключ."
+          ],
+          "example": "(создаётся автоматически, 48 символов)"
+        },
+        {
+          "env": "ADMIN_USERNAME",
+          "label": "Логин администратора сайта",
+          "kind": "text",
+          "default": "admin",
+          "validate": "nonempty",
+          "help": "Логин для входа в админ-панель сайта.",
+          "where": [
+            "Оставьте admin или придумайте свой."
+          ],
+          "example": "admin"
+        },
+        {
+          "env": "ADMIN_PASSWORD",
+          "label": "Пароль администратора сайта",
+          "kind": "secret",
+          "generate": "password",
+          "validate": "min8",
+          "help": "Пароль для входа в админ-панель. Можно оставить автоматический.",
+          "where": [
+            "Нажмите Enter, чтобы мастер создал надёжный пароль.",
+            "Пароль будет только в файле .env — запишите его в менеджер паролей."
+          ],
+          "example": "(создаётся автоматически)"
+        },
+        {
+          "env": "SERVER_NAME",
+          "label": "Адрес сайта (без http://)",
+          "kind": "text",
+          "default": "localhost:5000",
+          "validate": "hostname",
+          "help": "Домен, по которому клиенты открывают сайт. Для проверки на своём компьютере оставьте localhost:5000.",
+          "where": [
+            "Для боевого запуска: домен вашего клуба, купленный у регистратора.",
+            "Для пробы на компьютере: оставьте localhost:5000."
+          ],
+          "example": "club-neva.example.ru"
+        },
+        {
+          "env": "PUBLIC_BASE_URL",
+          "label": "Полный адрес сайта (с http:// или https://)",
+          "kind": "text",
+          "default": "http://localhost:5000",
+          "validate": "url",
+          "help": "Тот же адрес, но с протоколом. Используется в ссылках и уведомлениях.",
+          "where": [
+            "Для боевого запуска: https:// и ваш домен."
+          ],
+          "example": "https://club-neva.example.ru"
+        }
+      ]
+    },
+    {
+      "id": "google_sheets",
+      "title": "Google Таблица и Календарь (журнал и слоты записи)",
+      "why": "Своя запись на катер хранит журнал в Таблице и слоты в Календаре. Без этого слоты вернут ошибку 503.",
+      "required_for": [
+        "boat"
+      ],
+      "runtime": "active",
+      "docs_status": "verified",
+      "fields": [
+        {
+          "env": "SPREADSHEET_ID",
+          "label": "Google Таблица журнала записи",
+          "kind": "text",
+          "validate": "spreadsheet_id",
+          "help": "Вставьте ссылку на вашу таблицу целиком, мастер сам вырежет нужную часть.",
+          "where": [
+            "Создайте новую пустую Google Таблицу для журнала клуба (отдельную от бизнес-плана).",
+            "Скопируйте адрес из строки браузера."
+          ],
+          "example": "https://docs.google.com/spreadsheets/d/1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789abcdef/edit"
+        },
+        {
+          "env": "GOOGLE_CALENDAR_ID",
+          "label": "Календарь для слотов",
+          "kind": "text",
+          "validate": "calendar_id",
+          "help": "Идентификатор календаря Google, куда записываются слоты.",
+          "where": [
+            "Google Календарь → «Настройки и общий доступ» нужного календаря.",
+            "Раздел «Интеграция календаря» → «Идентификатор календаря»."
+          ],
+          "example": "abcdef1234567890@group.calendar.google.com"
+        },
+        {
+          "env": "GOOGLE_SA_HOST_PATH",
+          "label": "Файл ключа сервисного аккаунта Google (JSON)",
+          "kind": "file",
+          "validate": "service_account_json",
+          "help": "JSON-файл, по которому сайт получает доступ к Таблице и Календарю. Хранится на вашем компьютере, в git не попадает.",
+          "where": [
+            "Google Cloud Console → «IAM и администрирование» → «Сервисные аккаунты» → создайте аккаунт.",
+            "Вкладка «Ключи» → «Добавить ключ» → JSON, файл скачается.",
+            "Положите файл в безопасную папку и укажите путь к нему здесь.",
+            "Затем откройте Таблицу и Календарь и дайте доступ «Редактор» на адрес client_email из файла (мастер его покажет)."
+          ],
+          "example": "C:/ClubBox/secrets/google_service_account.json"
+        }
+      ]
+    },
+    {
+      "id": "telegram_admin",
+      "title": "Telegram-бот администратора",
+      "why": "Администратор клуба получает уведомления и управляет записью из Telegram. Запись идёт через тот же шлюз, что и сайт.",
+      "required_for": [
+        "boat"
+      ],
+      "optional": true,
+      "runtime": "active",
+      "docs_status": "verified",
+      "fields": [
+        {
+          "env": "TELEGRAM_BOT_TOKEN",
+          "label": "Токен Telegram-бота",
+          "kind": "secret",
+          "validate": "telegram_token",
+          "help": "Выдаётся при создании бота. Никому не показывайте.",
+          "where": [
+            "В Telegram откройте @BotFather и отправьте /newbot.",
+            "Придумайте имя и логин бота (логин заканчивается на bot).",
+            "BotFather пришлёт токен — скопируйте его сюда."
+          ],
+          "example": "123456789:AAExampleExampleExampleExample_abc123"
+        },
+        {
+          "env": "TELEGRAM_CHAT_ID",
+          "label": "Чат администратора",
+          "kind": "text",
+          "validate": "telegram_chat_id",
+          "help": "Номер чата, куда бот отправляет уведомления.",
+          "where": [
+            "Напишите вашему боту любое сообщение.",
+            "Затем откройте @userinfobot (или @getidsbot) и узнайте свой числовой ID.",
+            "Для группы добавьте бота в группу и используйте её числовой номер (начинается с -100)."
+          ],
+          "example": "123456789"
+        }
+      ]
+    },
+    {
+      "id": "content_smmplanner",
+      "title": "SMMplanner (контент-конвейер)",
+      "why": "Публикации по расписанию в соцсети клуба через SMMplanner.",
+      "required_for": [
+        "content:smmplanner"
+      ],
+      "runtime": "planned",
+      "docs_status": "unverified",
+      "fields": [
+        {
+          "env": "SMMPLANNER_API_TOKEN",
+          "label": "API-токен SMMplanner",
+          "kind": "secret",
+          "validate": "min16",
+          "help": "Ключ доступа к вашему аккаунту SMMplanner. Шаги получения проверьте в актуальной справке сервиса.",
+          "where": [
+            "Войдите в личный кабинет SMMplanner.",
+            "Найдите раздел настроек с API-доступом и создайте ключ (название раздела может отличаться, сверьтесь со справкой сервиса)."
+          ],
+          "example": "(длинная строка из личного кабинета)"
+        }
+      ]
+    },
+    {
+      "id": "content_telegram_channel",
+      "title": "Telegram-канал клуба",
+      "why": "Публикации в Telegram-канал клуба от имени вашего бота.",
+      "required_for": [
+        "content:telegram"
+      ],
+      "runtime": "planned",
+      "docs_status": "unverified",
+      "fields": [
+        {
+          "env": "CONTENT_TELEGRAM_CHANNEL",
+          "label": "Telegram-канал для публикаций",
+          "kind": "text",
+          "validate": "telegram_channel",
+          "help": "Публичный логин канала с @ или числовой номер канала (начинается с -100). Бота нужно добавить в канал администратором.",
+          "where": [
+            "Откройте ваш канал → «Управление каналом» → «Администраторы» → добавьте вашего бота.",
+            "Для публичного канала укажите @логин, для закрытого — числовой номер."
+          ],
+          "example": "@club_neva_news"
+        }
+      ]
+    },
+    {
+      "id": "content_vk",
+      "title": "ВКонтакте (сообщество клуба)",
+      "why": "Публикации в сообщество ВКонтакте напрямую.",
+      "required_for": [
+        "content:vk"
+      ],
+      "runtime": "planned",
+      "docs_status": "unverified",
+      "fields": [
+        {
+          "env": "VK_ACCESS_TOKEN",
+          "label": "Ключ доступа сообщества ВКонтакте",
+          "kind": "secret",
+          "validate": "min16",
+          "help": "Ключ сообщества с правом публиковать записи на стене. Шаги проверьте в актуальной справке ВКонтакте.",
+          "where": [
+            "Управление сообществом → «Работа с API» → «Ключи доступа» → создать ключ.",
+            "Отметьте права на стену и сообщения (если нужны)."
+          ],
+          "example": "(длинная строка, выдаётся ВКонтакте)"
+        },
+        {
+          "env": "VK_GROUP_ID",
+          "label": "Номер сообщества ВКонтакте",
+          "kind": "text",
+          "validate": "digits",
+          "help": "Числовой номер сообщества, без минуса.",
+          "where": [
+            "Адрес сообщества вида vk.com/club123456789 содержит номер после слова club."
+          ],
+          "example": "123456789"
+        }
+      ]
+    }
+  ]
+}

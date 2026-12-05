@@ -212,6 +212,12 @@ def get_project_cards() -> list[dict[str, Any]]:
             card['url'] = '/projects/checklist-org'
             meta = sc.metadata or {}
             card['expanded'] = meta.get('expanded', {})
+        elif sc.id == 'club_box':
+            card['url'] = '/projects#club-box'
+            card['wizard_open'] = True
+            meta = sc.metadata or {}
+            card['lead'] = meta.get('lead', '')
+            card['microfacts'] = meta.get('microfacts', [])
         else:
             card['url'] = f"/projects/{sc.slug}"
         cards.append(card)

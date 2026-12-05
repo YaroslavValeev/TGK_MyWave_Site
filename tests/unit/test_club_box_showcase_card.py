@@ -25,9 +25,19 @@ def test_club_box_card_fields_and_honest_status(app, monkeypatch):
         card = next(c for c in showcases.get_project_cards() if c["id"] == "club_box")
         assert card["name"] == "MyWave Club Box"
         assert card["cover"], "нужна обложка (допустим fallback)"
+        assert card.get("wizard_open") is True
         text = " ".join(card["checklist"])
         assert "в разработке" in text and "в планах" in text  # не обещаем лишнего
         assert showcases.get_showcase("club_box").status == "preview"
+
+
+def test_club_box_wizard_assets_on_home(client, monkeypatch):
+    monkeypatch.delenv("CLUB_CONFIG_PATH", raising=False)
+    monkeypatch.delenv("CLUB_BOX_MODE", raising=False)
+    html = client.get("/").get_data(as_text=True)
+    assert "modalClubBoxWizard" in html
+    assert "data-open-club-box-wizard" in html
+    assert "club_box_wizard/wizard.js" in html
 
 
 def test_club_box_schema_is_software_without_event_fields(app, monkeypatch):

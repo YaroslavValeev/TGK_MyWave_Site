@@ -233,6 +233,10 @@
   <!-- Модальные окна бронирования (modalCalendar, modalSlots и т.д.) — нужны для booking.js -->
   {% include 'partials/booking_modals.html' %}
   {% include 'partials/product_request_modal.html' %}
+  {# Мастер Club Box только на витрине MyWave (не на сайтах клубов с modules.projects=false) #}
+  {% if club_modules is none or club_modules.get('projects', True) %}
+  {% include 'partials/club_box_wizard_modal.html' %}
+  {% endif %}
 
   <!-- booking.js, modals-close.js (надёжное закрытие Camp/CoachTriper/Consulting) и формы заявок -->
   <script defer src="{{ url_for('static', filename='js/booking.js') }}?v=hero-gym-offseason1"></script>

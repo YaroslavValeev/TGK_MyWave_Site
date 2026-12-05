@@ -1,0 +1,12 @@
+{# Пошаговый мастер Club Box — UX как запись; секреты только в скачиваемый .env #}
+<link rel="stylesheet" href="{{ url_for('static', filename='club_box_wizard/wizard.css') }}">
+<div id="modalClubBoxWizard" class="modal cbw-modal hidden" role="dialog" aria-modal="true" aria-labelledby="cbwTitle">
+  <div class="modal-content">
+    <span class="close-modal" aria-label="Закрыть">&times;</span>
+    <h2 id="cbwTitle">Club Box</h2>
+    <p id="cbwProgress" class="cbw-progress progress-info">Шаг 1 / 7</p>
+    <div id="cbwBody"></div>
+    <div id="cbwActions" class="cbw-actions modal-actions-row"></div>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='club_box_wizard/wizard.js') }}" defer></script>

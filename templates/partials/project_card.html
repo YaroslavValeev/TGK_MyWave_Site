@@ -32,7 +32,9 @@
     {% if p.url %}
     <a class="btn btn-secondary" href="{{ p.url }}">Подробнее</a>
     {% endif %}
-    {% if p.cta_url %}
+    {% if p.wizard_open %}
+    <button type="button" class="btn btn-primary" data-open-club-box-wizard>Настроить Club Box</button>
+    {% elif p.cta_url %}
     <a class="btn btn-primary" href="{{ p.cta_url }}">Записаться</a>
     {% endif %}
   </div>

@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "id": "boat",
+      "title": "Катер",
+      "description": "Запись на сеты за катером: слоты, журнал, Telegram-администратор",
+      "engine_module": "booking_boat",
+      "params": [
+        {
+          "key": "boat_name",
+          "label": "Название катера",
+          "help": "Как катер называется у вас в расписании. Клиенты видят это название.",
+          "example": "Main Boat",
+          "default": "Main Boat",
+          "type": "text"
+        },
+        {
+          "key": "slot_minutes",
+          "label": "Длительность слота (минуты, вместе с технической паузой)",
+          "help": "Шаг сетки записи. Например: 25 минут катания + 5 минут на пирс = 30.",
+          "example": "30",
+          "default": 30,
+          "type": "int",
+          "min": 10,
+          "max": 240
+        },
+        {
+          "key": "ride_minutes",
+          "label": "Чистое катание (минуты)",
+          "help": "Сколько минут клиент реально едет. Должно быть не больше длительности слота.",
+          "example": "25",
+          "default": 25,
+          "type": "int",
+          "min": 5,
+          "max": 240
+        },
+        {
+          "key": "price_rub",
+          "label": "Цена одного сета (₽)",
+          "help": "Сколько платит клиент. Можно указать 0 и заполнить позже в club.yaml.",
+          "example": "3000",
+          "default": 0,
+          "type": "int",
+          "min": 0,
+          "max": 1000000
+        }
+      ]
+    },
+    {
+      "id": "cable",
+      "title": "Кабельный парк",
+      "description": "Кабельный вейкборд / вейкскейт на кабельной установке",
+      "engine_module": "booking_cable",
+      "params": [
+        {
+          "key": "park_name",
+          "label": "Название кабельной установки",
+          "help": "Как называется установка или трасса у вас.",
+          "example": "Cable Park 1",
+          "default": "Cable Park 1",
+          "type": "text"
+        },
+        {
+          "key": "slot_minutes",
+          "label": "Длительность слота (минуты)",
+          "help": "На какое время клиент бронирует установку.",
+          "example": "60",
+          "default": 60,
+          "type": "int",
+          "min": 10,
+          "max": 240
+        },
+        {
+          "key": "price_rub",
+          "label": "Цена одного занятия (₽)",
+          "help": "Сколько платит клиент. Можно указать 0 и заполнить позже в club.yaml.",
+          "example": "1500",
+          "default": 0,
+          "type": "int",
+          "min": 0,
+          "max": 1000000
+        }
+      ]
+    },
+    {
+      "id": "pool",
+      "title": "Бассейн с реверсивной лебёдкой",
+      "description": "Занятия в бассейне: зал + вода, группы по расписанию",
+      "engine_module": "booking_pool",
+      "params": [
+        {
+          "key": "venue_name",
+          "label": "Название площадки",
+          "help": "Бассейн или комплекс, где проходят занятия.",
+          "example": "Бассейн РГУФК",
+          "default": "",
+          "type": "text"
+        },
+        {
+          "key": "group_size",
+          "label": "Размер группы (человек)",
+          "help": "Сколько человек в одной группе на воде.",
+          "example": "4",
+          "default": 4,
+          "type": "int",
+          "min": 1,
+          "max": 30
+        },
+        {
+          "key": "water_minutes",
+          "label": "Аренда воды на группу (минуты)",
+          "help": "Сколько минут вы арендуете воду на одну группу, включая техническую часть.",
+          "example": "60",
+          "default": 60,
+          "type": "int",
+          "min": 10,
+          "max": 240
+        },
+        {
+          "key": "price_rub",
+          "label": "Цена занятия на человека (₽)",
+          "help": "Сколько платит один клиент. Можно указать 0 и заполнить позже в club.yaml.",
+          "example": "5500",
+          "default": 0,
+          "type": "int",
+          "min": 0,
+          "max": 1000000
+        }
+      ]
+    }
+  ],
+  "disciplines": [
+    {
+      "id": "boat_wakesurf",
+      "title": "Вейксерф с катера",
+      "group": "boat",
+      "status": "supported",
+      "status_note": "Движок записи на катер работает в Club Box v1 (Docker trial Club B)",
+      "search": [
+        "вейксерф",
+        "вейксерфинг",
+        "wakesurf",
+        "серф",
+        "катер"
+      ]
+    },
+    {
+      "id": "boat_wakeboard",
+      "title": "Вейкборд с катера",
+      "group": "boat",
+      "status": "partial",
+      "status_note": "Запись идёт через движок катера; отдельной логики дисциплины нет",
+      "search": [
+        "вейкборд",
+        "wakeboard",
+        "борд",
+        "катер"
+      ]
+    },
+    {
+      "id": "boat_wakeskate",
+      "title": "Вейкскейт с катера",
+      "group": "boat",
+      "status": "partial",
+      "status_note": "Запись идёт через движок катера; отдельной логики дисциплины нет",
+      "search": [
+        "вейкскейт",
+        "wakeskate",
+        "скейт",
+        "катер"
+      ]
+    },
+    {
+      "id": "boat_waterski",
+      "title": "Водные лыжи с катера",
+      "group": "boat",
+      "status": "partial",
+      "status_note": "Запись идёт через движок катера; отдельной логики дисциплины нет",
+      "search": [
+        "лыжи",
+        "водные лыжи",
+        "waterski",
+        "slalom",
+        "слалом",
+        "катер"
+      ]
+    },
+    {
+      "id": "boat_kneeboard",
+      "title": "Ниборд с катера",
+      "group": "boat",
+      "status": "partial",
+      "status_note": "Запись идёт через движок катера; отдельной логики дисциплины нет",
+      "search": [
+        "ниборд",
+        "kneeboard",
+        "катер"
+      ]
+    },
+    {
+      "id": "cable_wakeboard",
+      "title": "Кабельный вейкборд",
+      "group": "cable",
+      "status": "planned",
+      "status_note": "Движка записи для кабельного парка в Club Box v1 нет",
+      "search": [
+        "кабель",
+        "кабельный",
+        "вейкборд",
+        "cable",
+        "wakeboard"
+      ]
+    },
+    {
+      "id": "cable_wakeskate",
+      "title": "Кабельный вейкскейт",
+      "group": "cable",
+      "status": "planned",
+      "status_note": "Движка записи для кабельного парка в Club Box v1 нет",
+      "search": [
+        "кабель",
+        "кабельный",
+        "вейкскейт",
+        "cable",
+        "wakeskate"
+      ]
+    },
+    {
+      "id": "pool_figure_waterski",
+      "title": "Фигурное катание на водных лыжах (бассейн)",
+      "group": "pool",
+      "status": "planned",
+      "status_note": "Движка записи для бассейна с лебёдкой в Club Box v1 нет; есть бизнес-модель (FVLS/Moscow/model)",
+      "search": [
+        "фигурное",
+        "фигурное катание",
+        "лыжи",
+        "бассейн",
+        "лебёдка",
+        "лебедка",
+        "pool",
+        "winch"
+      ]
+    },
+    {
+      "id": "pool_wakeboard",
+      "title": "Вейкборд в бассейне (реверсивная лебёдка)",
+      "group": "pool",
+      "status": "planned",
+      "status_note": "Движка записи для бассейна с лебёдкой в Club Box v1 нет",
+      "search": [
+        "вейкборд",
+        "бассейн",
+        "лебёдка",
+        "лебедка",
+        "реверс",
+        "pool",
+        "winch"
+      ]
+    },
+    {
+      "id": "pool_wakesurf",
+      "title": "Вейксерф / вейкским в бассейне (реверсивная лебёдка)",
+      "group": "pool",
+      "status": "planned",
+      "status_note": "Движка записи для бассейна с лебёдкой в Club Box v1 нет",
+      "search": [
+        "вейксерф",
+        "вейкским",
+        "бассейн",
+        "лебёдка",
+        "лебедка",
+        "реверс",
+        "pool",
+        "winch"
+      ]
+    }
+  ]
+}

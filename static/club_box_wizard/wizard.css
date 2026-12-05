@@ -1,0 +1,139 @@
+/* Club Box install wizard — модалка в стиле шагов записи */
+.cbw-modal.modal {
+  z-index: 12000;
+}
+.cbw-modal .modal-content {
+  max-width: 640px;
+  width: min(94vw, 640px);
+  max-height: 90vh;
+  overflow: auto;
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+.cbw-progress {
+  color: #666;
+  font-size: 0.9rem;
+  margin: 0 0 0.75rem;
+}
+.cbw-help {
+  font-size: 0.92rem;
+  color: #333;
+  margin: 0.35rem 0 0.75rem;
+  line-height: 1.45;
+}
+.cbw-example {
+  font-size: 0.85rem;
+  color: #666;
+  margin: 0 0 0.75rem;
+}
+.cbw-where {
+  margin: 0.5rem 0 0.75rem;
+  padding-left: 1.1rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.cbw-where li {
+  margin-bottom: 0.25rem;
+}
+.cbw-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 42vh;
+  overflow: auto;
+}
+.cbw-list li {
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+  padding: 0.55rem 0.4rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  cursor: pointer;
+}
+.cbw-list li:hover {
+  background: rgba(53, 192, 205, 0.08);
+}
+.cbw-list .cbw-status {
+  font-size: 0.75rem;
+  color: #666;
+  white-space: nowrap;
+}
+.cbw-field {
+  margin-bottom: 0.85rem;
+}
+.cbw-field label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+.cbw-field input[type="text"],
+.cbw-field input[type="password"],
+.cbw-field input[type="number"],
+.cbw-field input[type="url"],
+.cbw-field input[type="email"],
+.cbw-field input[type="tel"],
+.cbw-field select {
+  width: 100%;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font: inherit;
+}
+.cbw-error {
+  color: #b00020;
+  font-size: 0.88rem;
+  margin-top: 0.35rem;
+}
+.cbw-note {
+  background: #f7f7f7;
+  border-left: 3px solid #35c0cd;
+  padding: 0.65rem 0.8rem;
+  margin: 0.75rem 0;
+  font-size: 0.9rem;
+}
+.cbw-note.warn {
+  border-left-color: #c47f00;
+  background: #fff8e8;
+}
+.cbw-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 1rem;
+}
+.cbw-actions .btn-back-step {
+  background: transparent;
+  border: none;
+  color: #555;
+  cursor: pointer;
+  padding: 0.4rem 0.2rem;
+}
+.cbw-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.75rem;
+}
+.cbw-chip {
+  border: 1px solid #ccc;
+  background: #fff;
+  border-radius: 999px;
+  padding: 0.25rem 0.7rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.cbw-chip.is-on {
+  border-color: #35c0cd;
+  background: rgba(53, 192, 205, 0.15);
+}
+.cbw-search {
+  width: 100%;
+  margin-bottom: 0.75rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+.cbw-done code {
+  font-size: 0.85rem;
+  word-break: break-all;
+}
