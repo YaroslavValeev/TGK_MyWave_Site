@@ -435,6 +435,11 @@ def create_app(config_name="development"):
         app.register_blueprint(wake_industry_bp)
     except Exception:
         app.logger.debug('wake_industry_bp not found or failed to import')
+    try:
+        from app.routes.checklist_org import checklist_org_bp
+        app.register_blueprint(checklist_org_bp)
+    except Exception:
+        app.logger.debug('checklist_org_bp not found or failed to import')
     from app.routes.public_p0 import public_p0_bp
 
     app.register_blueprint(public_p0_bp)
