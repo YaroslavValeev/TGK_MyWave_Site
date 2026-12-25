@@ -20,7 +20,7 @@
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/branding.css') }}">
 {# v= — сброс кэша браузера при правках чек-листа #}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/checklist.css') }}?v=card-readability2">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/checklist.css') }}?v=checklist-01">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/rules-downloads.css') }}?v=2">
 <meta name="description" content="Готовый чек-лист для организаторов соревнований по вейксерфингу. Структурированный контроль: судьи, документы, тайминг, безопасность. Скачайте PDF.">
 <link rel="canonical" href="{{ request.url }}">
@@ -52,6 +52,9 @@
       </button>
       <button type="button" class="btn-secondary btn-ghost js-checklist-reset">Сбросить все</button>
       <a class="btn-secondary btn-ghost" href="#checklist-content">Смотреть чек-лист</a>
+      <button type="button" class="btn-primary js-checklist-create-event">
+        Создать соревнование на основе чек-листа
+      </button>
     </div>
   </div>
 </section>
@@ -138,6 +141,9 @@
       <div class="checklist-cta__actions">
         <a href="{{ url_for('static', filename='files/MyWave_Checklist_Organizer_Public_Short.pdf') }}" class="btn-primary" download>📄 Скачать PDF</a>
         <button type="button" class="btn-secondary btn-ghost js-checklist-print">🖨️ Печать</button>
+        <button type="button" class="btn-primary js-checklist-create-event">
+          Создать соревнование на основе чек-листа
+        </button>
       </div>
     </div>
   </div>
@@ -1033,6 +1039,23 @@
   </div>
 </section>
 
+<div class="checklist-handoff" id="checklist-handoff" hidden>
+  <div class="checklist-handoff__dialog" role="dialog" aria-modal="true" aria-labelledby="checklist-handoff-title">
+    <h2 id="checklist-handoff-title">Предпросмотр передачи в кабинет соревнований</h2>
+    <p id="checklist-handoff-summary">Проверяем пункты чек-листа…</p>
+    <p class="checklist-handoff__note">
+      В Event App уйдёт список из 73 пунктов. Отмеченные галочки сохранятся как исходные пожелания
+      и не будут считаться подтверждённым выполнением. Токены, персональные данные и паспорт в ссылку не передаются.
+    </p>
+    <ul id="checklist-handoff-list" class="checklist-handoff__list"></ul>
+    <p id="checklist-handoff-error" class="checklist-handoff__error" hidden></p>
+    <div class="checklist-handoff__actions">
+      <button type="button" class="btn-secondary btn-ghost" id="checklist-handoff-cancel">Отмена</button>
+      <button type="button" class="btn-primary" id="checklist-handoff-confirm">Продолжить в Event App</button>
+    </div>
+  </div>
+</div>
+
 {% endblock %}
 
 {% block scripts %}
@@ -1046,5 +1069,6 @@
   });
 </script>
 <script src="{{ url_for('static', filename='js/checklist.js') }}?v=card-readability2"></script>
+<script src="{{ url_for('static', filename='js/checklist-handoff.js') }}?v=checklist-01-review"></script>
 {% endblock %}
 
