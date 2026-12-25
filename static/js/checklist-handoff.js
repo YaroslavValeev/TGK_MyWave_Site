@@ -20,15 +20,27 @@
     return ids;
   }
 
+  function newIdempotencyKey() {
+    return 'site-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  }
+
   function idempotencyKey() {
     try {
       var existing = sessionStorage.getItem(STORAGE_IDEMPOTENCY);
       if (existing) return existing;
-      var created = 'site-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+      var created = newIdempotencyKey();
       sessionStorage.setItem(STORAGE_IDEMPOTENCY, created);
       return created;
     } catch (e) {
-      return 'site-' + Date.now().toString(36) + '-fallback';
+      return newIdempotencyKey() + '-fallback';
+    }
+  }
+
+  function releaseIdempotencyKey() {
+    try {
+      sessionStorage.removeItem(STORAGE_IDEMPOTENCY);
+    } catch (e) {
+      /* ignore quota / private mode */
     }
   }
 
@@ -123,6 +135,9 @@
           return;
         }
         if (result.data && result.data.redirect_url) {
+          // Ключ принадлежит одному будущему соревнованию. Повтор до редиректа
+          // использует тот же ключ; следующее создание получает новый ключ.
+          releaseIdempotencyKey();
           window.location.href = result.data.redirect_url;
           return;
         }

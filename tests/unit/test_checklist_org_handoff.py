@@ -13,6 +13,11 @@ def test_checklist_page_keeps_public_tools_and_adds_handoff(client):
     assert 'id="judge-1-1"' in html
     assert 'id="partner-11-9"' in html
     assert "checklist-handoff.js" in html
+    js = client.get("/static/js/checklist-handoff.js?v=checklist-01-review")
+    assert js.status_code == 200
+    body = js.get_data(as_text=True)
+    assert "releaseIdempotencyKey" in body
+    assert "sessionStorage.removeItem" in body
 
 
 def test_catalog_endpoint_reports_73_items(client):
