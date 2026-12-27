@@ -103,6 +103,9 @@ class Config:
     SPOTMAP_EMBED_TITLE = (
         os.getenv('SPOTMAP_EMBED_TITLE') or 'Карта спотов SpotMap'
     ).strip()
+    # CHECKLIST-01: Event App handoff. Empty API URL disables create-from-checklist.
+    EVENT_APP_API_URL = (os.getenv('EVENT_APP_API_URL') or '').strip().rstrip('/')
+    EVENT_APP_WEB_URL = (os.getenv('EVENT_APP_WEB_URL') or 'http://127.0.0.1:3000').strip().rstrip('/')
     # GA / Yandex Metrika / GTM: выключены по умолчанию для dev/testing; включаются в ProductionConfig или явным env=1
     ENABLE_PUBLIC_ANALYTICS = False
     # Sitemap build timestamp (optional override)
